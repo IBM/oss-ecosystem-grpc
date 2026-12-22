@@ -5,9 +5,14 @@ on:
     - cron: '0 0 * * 0'
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   check-release:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
 
     outputs:
       latest-release: ${{ steps.latest.outputs.LATEST_RELEASE }}
@@ -38,6 +43,8 @@ jobs:
   build-new-release:
     needs: [check-release]
     if: needs.check-release.outputs.latest-release != needs.check-release.outputs.current-release
+    permissions:
+      contents: write
     uses: ./.github/workflows/build_grpc.yaml
     with:
       release: ${{ needs.check-release.outputs.latest-release }}
